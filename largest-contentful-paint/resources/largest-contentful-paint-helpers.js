@@ -144,9 +144,12 @@ const await_with_timeout = async (delay, message, promise, cleanup = ()=>{}) => 
 // * 'sizeRange': the |expectedSize| is a lower bound on the size attribute
 //     value, or a [lowerBound, upperBound] pair.
 //     When not present, |expectedSize| must be exactly equal to the size attribute value.
+// * 'sizeLowerBound': the |expectedSize| is an inclusive lower bound on the
+//     size attribute value.
 // * 'approximateSize': the |expectedSize| is only approximate to the size attribute value.
 //     This option is mutually exclusive to 'sizeRange'.
 // * 'skipLoadTime': the Text entry; the loadTime must be 0.
+// * 'text': the entry describes a text element; the loadTime must be 0.
 // * 'animated': the entry describes an animated image; renderTime must be
 //     positive and smaller than the delay applied to the second frame.
 function checkEntry(entry, expectedUrl, expectedID, expectedSize, timeLowerBound, options = []) {
@@ -184,6 +187,8 @@ function checkEntry(entry, expectedUrl, expectedID, expectedSize, timeLowerBound
         expectedSize : [expectedSize, Infinity];
     assert_greater_than(entry.size, sizeLowerBound);
     assert_less_than_equal(entry.size, sizeUpperBound);
+  } else if (options.includes('sizeLowerBound')) {
+    assert_greater_than_equal(entry.size, expectedSize);
   } else if (options.includes('approximateSize')) {
     assert_approx_equals(entry.size, expectedSize, 1);
   } else {
@@ -207,7 +212,7 @@ function checkEntry(entry, expectedUrl, expectedID, expectedSize, timeLowerBound
       'renderTime should be smaller than the delay applied to the second frame');
     assert_greater_than(entry.renderTime, 0,
       'renderTime should be larger than 0');
-  } else if (options.includes('skipLoadTime')) {
+  } else if (options.includes('text') || options.includes('skipLoadTime')) {
     assert_equals(entry.loadTime, 0, 'Entry loadTime should be 0');
   } else {
     assert_between_inclusive(entry.loadTime, timeLowerBound, entry.renderTime,
